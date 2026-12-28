@@ -15,7 +15,12 @@ export function buildPaperlibQuery(search: string, limit?: number): string {
   }
 
   const query = filters.join(" AND ");
-  return limit ? `${query} LIMIT(${limit})` : query;
+  if (!limit) {
+    return query;
+  }
+  // Realm needs a predicate before LIMIT; Paperlib answers an invalid filter with an empty list, not an error.
+  // LIMIT applies before Paperlib's own sort, so sort here to keep the newest papers.
+  return `${query || "TRUEPREDICATE"} SORT(addTime DESC) LIMIT(${limit})`;
 }
 
 export function matchesLocalSearch(haystacks: string[], search: string): boolean {
