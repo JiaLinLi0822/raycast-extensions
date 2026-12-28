@@ -8,7 +8,7 @@ export function mapPreferences(raw: Partial<Preferences.SearchPapers>): LibraryP
     apiHost: (raw.apiHost || DEFAULT_API_HOST).replace(/\/$/, ""),
     localLibraryFile: raw.localLibraryFile || undefined,
     libraryFolder: raw.libraryFolder || undefined,
-    useDemoFallback: raw.useDemoFallback !== false,
+    useDemoFallback: raw.useDemoFallback === true,
     fetchRemoteAbstracts: raw.fetchRemoteAbstracts !== false,
     citationStyle: raw.citationStyle === "harvard" ? "harvard" : "apa",
     resultLimit: Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : DEFAULT_RESULT_LIMIT,

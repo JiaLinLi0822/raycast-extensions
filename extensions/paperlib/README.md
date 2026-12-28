@@ -6,7 +6,7 @@ This is a Raycast extension, not a Paperlib plugin. It talks to a running Paperl
 
 ## What you can do
 
-From **Search Papers**:
+From **Search Papers** (on Windows, use `Ctrl` in place of `⌘`):
 
 - Type to search title, authors, venue, notes, and DOI
 - Read title, authors, and abstract in the detail pane
@@ -18,46 +18,7 @@ From **Search Papers**:
 - **Copy BibTeX** (`⌘⇧B`)
 - **Copy Citation Key** (`⌘⇧K`) — same `authorYearTitle` keys Paperlib generates
 
-## How it connects to Paperlib
-
-Paperlib keeps the library in a local Realm database:
-
-| Location               | Path                                                       |
-| ---------------------- | ---------------------------------------------------------- |
-| Default library folder | `~/Documents/paperlib`                                     |
-| Database file          | `~/Documents/paperlib/default.realm`                       |
-| Preferences            | Electron `config.json` in the Paperlib user-data directory |
-
-Realm files are not readable from Raycast (native engine, and Paperlib often holds a lock). The supported live path is Paperlib's own HTTP RPC:
-
-```
-http://127.0.0.1:21227/PLAPI.paperService.load/?args=[...]
-```
-
-That endpoint is provided by [`@future-scholars/paperlib-apihost-extension`](https://github.com/Future-Scholars/paperlib-apihost-extension), which Paperlib documents as the way to connect Raycast, Alfred, and similar tools. This extension:
-
-1. Pings the API Host
-2. Searches with the same Realm `LIKE[c]` query sentence Paperlib uses in general search
-3. Saves a full local snapshot every 10 minutes while the host is available
-4. If the host is down, searches that snapshot, then any JSON or CSV export you point at in preferences
-5. If nothing else is available, loads a built-in demo library so the command still works in CI and first-run demos
-
-Paperlib notes are not abstracts. The detail pane uses a stored abstract when available, otherwise looks it up through Crossref or arXiv before falling back to the note.
-
-## Install and run
-
-You need [Raycast](https://www.raycast.com) (macOS or Windows) and [Node.js](https://nodejs.org) 22.14+.
-
-```bash
-git clone <this-repo>
-cd paperlib-raycast
-npm install
-npm run dev
-```
-
-`npm run dev` starts Raycast's developer tools (`ray develop`). Open Raycast and run **Search Papers**. Saving TypeScript files reloads the command.
-
-To use your real library:
+## Setup
 
 1. Install [Paperlib](https://paperlib.app) and open it.
 2. Preferences → Extensions → install **`@future-scholars/paperlib-apihost-extension`**.
@@ -66,16 +27,18 @@ To use your real library:
 
 After one live search, Paperlib can be closed and the extension will search its local snapshot. The snapshot refreshes at most once every 10 minutes while Paperlib is available. You can also set **Library JSON or CSV** to an export; Paperlib's CSV export (`title,authors,doi,...`) and a JSON array of paper objects are accepted.
 
-## Scripts
+## Where results come from
 
-| Command         | What it does                                             |
-| --------------- | -------------------------------------------------------- |
-| `npm run dev`   | Load the extension in Raycast developer mode             |
-| `npm test`      | Unit tests for search, API RPC, citations, and fallbacks |
-| `npm run build` | Package the extension with `ray build`                   |
-| `npm run lint`  | Raycast ESLint rules (`ray lint`)                        |
+The extension uses the first source that is available, and shows which one next to the **Papers** heading:
 
-Raycast itself is not available in headless CI. Tests cover the library client against a fake API Host and the demo/local fallbacks; they do not launch the Raycast UI.
+1. **Live**: your running Paperlib app, through the API Host extension
+2. **Offline cache**: the snapshot saved during your last live search
+3. **Local export**: the JSON or CSV file set in preferences, or one found in your Paperlib library folder
+4. **Demo**: built-in sample papers, only if you turn on **Show sample papers when Paperlib is offline**
+
+Raycast cannot read Paperlib's own database (`default.realm`) directly, so run at least one live search or provide an export before searching offline.
+
+When a paper has no stored abstract, the detail pane looks it up through Crossref or arXiv, then falls back to your Paperlib note. You can turn the lookup off in preferences.
 
 ## Preferences
 
@@ -84,16 +47,10 @@ Raycast itself is not available in headless CI. Tests cover the library client a
 | Paperlib API Host       | `http://127.0.0.1:21227` | API Host base URL                              |
 | Library JSON or CSV     | empty                    | Offline export                                 |
 | Paperlib Library Folder | `~/Documents/paperlib`   | Looks for `library.json` / `papers.csv`        |
-| Use demo library        | on                       | First-run / CI fallback                        |
+| Show sample papers      | off                      | Sample papers when nothing else is available   |
 | Fetch abstracts         | on                       | Crossref / arXiv when Paperlib has no abstract |
 | Citation style          | APA                      | Plain-text copy format                         |
 | Result limit            | 50                       | Cap on results shown in Raycast                |
-
-## Development notes
-
-Citation keys and BibTeX follow Paperlib's `ReferenceService` (`family + year + first meaningful title word`, conference papers as `@inproceedings`). Live export through `PLAPI.referenceService` is available from the API Host; this extension generates the same formats locally so copy actions work for demo and JSON fallbacks too.
-
-Set `PAPERLIB_DEMO=1` to force the demo library even if other sources exist.
 
 ## Opening PDFs and links
 

@@ -8,3 +8,6 @@ coverage/
 agent-tools/
 
 paperlib-raycast/
+
+# Tests and dev notes, not shipped to the Store
+/dev/

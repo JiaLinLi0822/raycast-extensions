@@ -7,6 +7,7 @@ import {
   Clipboard,
   Color,
   Icon,
+  Keyboard,
   List,
   Toast,
   environment,
@@ -189,19 +190,22 @@ function PaperItem(props: {
             <Action
               title="Open PDF"
               icon={Icon.Document}
-              shortcut={{ modifiers: ["cmd"], key: "o" }}
+              shortcut={Keyboard.Shortcut.Common.Open}
               onAction={() => openLocalPdf(paper, libraryFolder)}
             />
             <Action
               title="Open Web Link"
               icon={Icon.Globe}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "o" }}
+              shortcut={Keyboard.Shortcut.Common.OpenWith}
               onAction={() => openPaperWebLink(paper)}
             />
             <Action
               title="Copy Web Link"
               icon={Icon.Link}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
+              shortcut={{
+                macOS: { modifiers: ["cmd", "shift"], key: "l" },
+                Windows: { modifiers: ["ctrl", "shift"], key: "l" },
+              }}
               onAction={() => copyPaperWebLink(paper)}
             />
           </ActionPanel.Section>
@@ -209,7 +213,7 @@ function PaperItem(props: {
             <Action
               title="Copy DOI"
               icon={Icon.Hashtag}
-              shortcut={{ modifiers: ["cmd"], key: "d" }}
+              shortcut={{ macOS: { modifiers: ["cmd"], key: "d" }, Windows: { modifiers: ["ctrl"], key: "d" } }}
               onAction={async () => {
                 if (!paper.doi) {
                   await showFailureToast("This Paperlib record does not include a DOI.", {
@@ -225,26 +229,35 @@ function PaperItem(props: {
               title="Copy Citation"
               content={citation}
               icon={Icon.QuoteBlock}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "c" }}
+              shortcut={Keyboard.Shortcut.Common.Copy}
             />
             <Action.CopyToClipboard
               title="Copy BibTeX"
               content={bibtex}
               icon={Icon.Code}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "b" }}
+              shortcut={{
+                macOS: { modifiers: ["cmd", "shift"], key: "b" },
+                Windows: { modifiers: ["ctrl", "shift"], key: "b" },
+              }}
             />
             <Action.CopyToClipboard
               title="Copy Citation Key"
               content={key}
               icon={Icon.Key}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "k" }}
+              shortcut={{
+                macOS: { modifiers: ["cmd", "shift"], key: "k" },
+                Windows: { modifiers: ["ctrl", "shift"], key: "k" },
+              }}
             />
           </ActionPanel.Section>
           <ActionPanel.Section title="View">
             <Action
               title={showingDetail ? "Hide Detail" : "Show Detail"}
               icon={Icon.Sidebar}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "d" }}
+              shortcut={{
+                macOS: { modifiers: ["cmd", "shift"], key: "d" },
+                Windows: { modifiers: ["ctrl", "shift"], key: "d" },
+              }}
               onAction={onToggleDetail}
             />
           </ActionPanel.Section>
